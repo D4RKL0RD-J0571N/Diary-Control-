@@ -1,27 +1,60 @@
-IMPORTADORA ALMACEMA, S.A. — CONTROL DIARIO DE OPERACIONES (VERSION PORTABLE)
+IMPORTADORA ALMACEMA, S.A. - CONTROL DIARIO DE OPERACIONES (VERSION PORTABLE)
 =============================================================================
 
-Tienes dos formas ultra-portables de ejecutar esta aplicacion en cualquier PC
-Windows sin instalar Node.js ni programas adicionales:
+ESPAÑOL
+-------
 
-OPCION 1 — 1 SOLO ARCHIVO (100% OFFLINE / USB / CORREO)
------------------------------------------------------------------------------
-- Haz doble clic directamente en: Control_Diario_ALMACEMA_Portable.html
-- Se abre al instante en Microsoft Edge o Google Chrome.
-- Funciona sin internet: Panel Maestro, Asistente de Hitos, Higiene de Datos,
-  Notificaciones SAP, respaldo .json e Importar/Exportar Excel (.xlsx).
-- Nota: Por seguridad de navegadores, el boton "Sign in with Google" no corre
-  bajo file:// — usa la Opcion 2 cuando quieras sincronizar con Google Sheets.
+Esta carpeta permite ejecutar la aplicacion en cualquier PC con Windows sin
+instalar Node.js ni dependencias adicionales.
 
-OPCION 2 — PORTABLE CON GOOGLE SHEETS ACTIVO (SIN INSTALAR NODE.JS)
------------------------------------------------------------------------------
-- Haz doble clic en: Abrir_Con_Google_Sheets.bat
-- Inicia un mini servidor local en http://localhost:4173 usando Python o el
-  PowerShell integrado de Windows 10/11 y abre la app automaticamente.
-- Permite sincronizar en vivo con tu hoja Control_Diario_Operaciones_Jostin.
+OPCION 1: ARCHIVO UNICO SIN CONEXION (USB / RED / CORREO)
+- Abra directamente: Control_Diario_ALMACEMA_Portable.html
+- Se ejecuta en Microsoft Edge o Google Chrome sin acceso a internet.
+- Incluye: Panel de Control y KPIs, Bitacora, Asistente de Hitos, Cruce Radar,
+  Notificaciones SAP, Higiene de Datos, respaldo .json e Importar/Exportar
+  Excel (.xlsx).
+- Nota: Por politicas de seguridad de los navegadores, el inicio de sesion con
+  Google no funciona bajo el protocolo file://. Utilice la Opcion 2 cuando
+  requiera sincronizar con Google Sheets.
 
-RESPALDO ENTRE EQUIPOS
------------------------------------------------------------------------------
-- Desde "Higiene y Excel", usa "Descargar Excel (.xlsx)" para generar tu
-  reporte oficial de 3 pestanas o "Exportar respaldo (.json)" para mover tu
-  bitacora completa con historial de cambios a otra computadora.
+OPCION 2: MODO PORTABLE CON GOOGLE SHEETS ACTIVO (SIN INSTALAR NODE.JS)
+- Ejecute: Abrir_Con_Google_Sheets.bat
+- Inicia un servidor HTTP local en http://localhost:4173 usando Python o el
+  PowerShell integrado de Windows 10/11 y abre la aplicacion automaticamente.
+- Habilita la sincronizacion en vivo con la hoja operativa en Google Sheets.
+- Mantenga abierta la ventana de consola mientras trabaja y cierrela al salir.
+
+RESPALDO Y TRASLADO ENTRE EQUIPOS
+- Desde la vista "Higiene y Excel":
+  * "Descargar Excel (.xlsx)" genera el libro ejecutivo de 3 pestanas.
+  * "Exportar respaldo (.json)" guarda la bitacora completa con historial de
+    cambios para restaurarla en otro equipo.
+
+
+ENGLISH
+-------
+
+This folder runs the application on any Windows PC without installing Node.js
+or external runtimes.
+
+OPTION 1: SINGLE OFFLINE FILE (USB / NETWORK SHARE / EMAIL)
+- Open directly: Control_Diario_ALMACEMA_Portable.html
+- Runs in Microsoft Edge or Google Chrome with no internet connection required.
+- Includes: Control Dashboard & KPIs, Container Ledger, Milestone Wizard,
+  Radar Cross-Check, SAP Notifications, Data Hygiene, .json backup/restore,
+  and Excel (.xlsx) import/export.
+- Note: Browser security policies block Google OAuth popups under file://.
+  Use Option 2 whenever live Google Sheets synchronization is needed.
+
+OPTION 2: PORTABLE MODE WITH GOOGLE SHEETS ENABLED (NO NODE.JS REQUIRED)
+- Run: Abrir_Con_Google_Sheets.bat
+- Starts a local HTTP server at http://localhost:4173 using Python or built-in
+  Windows 10/11 PowerShell and opens the application automatically.
+- Enables live synchronization with the configured Google Sheets workbook.
+- Keep the console window open while working and close it when finished.
+
+BACKUPS AND WORKSTATION TRANSFER
+- From "Higiene y Excel":
+  * "Descargar Excel (.xlsx)" generates the formatted 3-tab operational report.
+  * "Exportar respaldo (.json)" exports the full ledger and audit history to
+    restore on another workstation.
