@@ -3,8 +3,10 @@ import {
   ArrowRight,
   AlertTriangle,
   Clock,
+  CloudDownload,
   Copy,
   Check,
+  Plus,
   Radar,
   Unlock,
   TrendingDown,
@@ -56,6 +58,7 @@ interface DashboardViewProps {
   onQuickReconcileRadar: (containerId: string) => void;
   onFilterRadarPending: () => void;
   onDrillToBitacora: (drill: Omit<TableDrillRequest, 'id'>) => void;
+  onOpenNewContainerWizard: () => void;
   copiedId: string | null;
 }
 
@@ -100,6 +103,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onQuickReconcileRadar,
   onFilterRadarPending,
   onDrillToBitacora,
+  onOpenNewContainerWizard,
   copiedId,
 }) => {
   const [scope, setScope] = useState<DashboardScope>('all');
@@ -349,6 +353,49 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Clean Empty-State Quick Start Banner (shown only when 0 containers are loaded) */}
+      {containers.length === 0 && (
+        <section
+          aria-label="Inicio sin registros"
+          className="flex flex-col justify-between gap-4 rounded-lg border border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center"
+        >
+          <div>
+            <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Bitácora vacía (0 contenedores registrados)
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              Inicia cargando tu hoja desde Google Sheets o Excel (.xlsx), cruzando un reporte RADAR o registrando tu primer contenedor manualmente.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenNewContainerWizard}
+              className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-800 whitespace-nowrap"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Registrar contenedor</span>
+            </button>
+            <button
+              type="button"
+              onClick={onNavigateHygiene}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              <CloudDownload className="h-3.5 w-3.5" />
+              <span>Importar Sheets / Excel</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenRadarModal}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              <Radar className="h-3.5 w-3.5" />
+              <span>Cruzar con Radar</span>
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* 1. Executive KPI Strip (4 flat single-elevation cells, every cell actionable) */}
       <section

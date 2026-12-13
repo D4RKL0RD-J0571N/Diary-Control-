@@ -201,7 +201,7 @@ export const MilestoneWizardModal: React.FC<MilestoneWizardModalProps> = ({
       } else {
         setStep(2);
       }
-    } else if (initialMode === 'create') {
+    } else if (initialMode === 'create' || containers.length === 0) {
       setMode('create');
       setSelectedId(null);
       resetMilestoneFields();
@@ -213,7 +213,7 @@ export const MilestoneWizardModal: React.FC<MilestoneWizardModalProps> = ({
       resetMilestoneFields();
       setStep(1);
     }
-  }, [open, initialContainer, initialMilestone, initialMode, initialNewCode]);
+  }, [open, initialContainer, initialMilestone, initialMode, initialNewCode, containers.length]);
 
   function resetMilestoneFields() {
     setPoInput('');

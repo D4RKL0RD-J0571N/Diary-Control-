@@ -93,12 +93,12 @@ export default function App() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           return renumberContainers(parsed);
         }
       }
     } catch {
-      // Fallback to seed data
+      // Fallback to clean empty state
     }
     return renumberContainers(INITIAL_CONTAINERS);
   });
@@ -740,20 +740,21 @@ export default function App() {
   const handleResetToSeed = () => {
     setConfirmState({
       open: true,
-      title: '¿Restaurar las 26 filas originales del archivo?',
+      title: '¿Vaciar la bitácora local (0 contenedores)?',
       description:
-        'Se reemplazarán los datos locales actuales con la instantánea inicial de Control_Diario_Operaciones_Jostin.',
+        'Se eliminarán todos los registros almacenados localmente en este navegador para iniciar en limpio.',
       details: [
-        'Registros restaurados: 26 filas originales',
+        `Registros locales actuales: ${containers.length}`,
         'No modifica tu Google Sheet hasta que pulses "Guardar cambios en Google Sheets".',
       ],
-      confirmLabel: 'Restaurar base inicial',
+      confirmLabel: 'Vaciar bitácora local',
       tone: 'danger',
       onConfirm: () => {
-        setContainers(renumberContainers(INITIAL_CONTAINERS));
+        setContainers([]);
+        setSelectedContainerId(null);
         setHasUnsyncedChanges(false);
         setConfirmState((s) => ({ ...s, open: false }));
-        showToast('Base inicial de 26 contenedores restaurada.');
+        showToast('Bitácora local vaciada (0 contenedores).');
       },
     });
   };
@@ -1040,6 +1041,13 @@ export default function App() {
                 handleDashboardDrill({ quickFilter: 'radar_pending' });
               }}
               onDrillToBitacora={handleDashboardDrill}
+              onOpenNewContainerWizard={() => {
+                setWizardContainer(null);
+                setWizardMilestone('arribo_dua');
+                setWizardMode('create');
+                setWizardInitialNewCode('');
+                setWizardOpen(true);
+              }}
               copiedId={copiedId}
             />
           )}
@@ -1072,6 +1080,7 @@ export default function App() {
                 setWizardOpen(true);
               }}
               onOpenRadarModal={() => setRadarModalOpen(true)}
+              onNavigateSync={() => setActiveView('higiene')}
               onCopySapMessage={handleCopySapMessage}
               copiedId={copiedId}
             />

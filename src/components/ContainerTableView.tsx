@@ -58,6 +58,7 @@ interface ContainerTableViewProps {
   onOpenWizardForContainer: (c: ContainerRecord, milestone: MilestoneId) => void;
   onOpenNewContainerWizard: () => void;
   onOpenRadarModal: () => void;
+  onNavigateSync?: () => void;
   onCopySapMessage: (c: ContainerRecord) => void;
   copiedId: string | null;
 }
@@ -149,6 +150,7 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
   onOpenWizardForContainer,
   onOpenNewContainerWizard,
   onOpenRadarModal,
+  onNavigateSync,
   onCopySapMessage,
   copiedId,
 }) => {
@@ -695,10 +697,14 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
             <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-              No hay contenedores que coincidan con los filtros actuales
+              {containers.length === 0
+                ? 'La bitácora está vacía (0 contenedores)'
+                : 'No hay contenedores que coincidan con los filtros actuales'}
             </p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Ajusta las fechas o criterios seleccionados, o registra un nuevo contenedor con el asistente guiado.
+              {containers.length === 0
+                ? 'Registra tu primer contenedor o importa tu hoja desde Google Sheets o Excel (.xlsx).'
+                : 'Ajusta las fechas o criterios seleccionados, o registra un nuevo contenedor con el asistente guiado.'}
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               {hasAnyActiveFilter && (
@@ -709,6 +715,15 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
                 >
                   <FilterX className="h-3.5 w-3.5" />
                   Limpiar filtros
+                </button>
+              )}
+              {containers.length === 0 && onNavigateSync && (
+                <button
+                  type="button"
+                  onClick={onNavigateSync}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  Importar Google Sheets / Excel
                 </button>
               )}
               <button

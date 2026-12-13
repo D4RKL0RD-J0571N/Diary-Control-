@@ -243,7 +243,7 @@ Diary-Control-/
 │   └── portable/                      # Verified downloadable HTML & ZIP bundles
 ├── src/
 │   ├── components/                    # Dashboard, Ledger, Wizard, Drawer, RADAR, Hygiene, Notifications
-│   ├── data/                          # Initial local dataset and default configuration
+│   ├── data/                          # Clean initial state (0 records) and default sheet config
 │   ├── hooks/                         # PWA install prompt and offline status hooks
 │   ├── lib/                           # Workflow engine, RADAR matcher, ExcelJS, Sheets, Auth
 │   └── types/                         # Canonical domain models, catalogs, field labels

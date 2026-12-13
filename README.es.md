@@ -243,7 +243,7 @@ Diary-Control-/
 │   └── portable/                      # Artefactos HTML y ZIP verificados para descarga
 ├── src/
 │   ├── components/                    # Panel, Bitacora, Asistente, Inspector, RADAR, Higiene, Avisos
-│   ├── data/                          # Conjunto de datos inicial local y configuracion base
+│   ├── data/                          # Estado inicial limpio (0 registros) y configuracion base
 │   ├── hooks/                         # Hooks de instalacion PWA y estado sin conexion
 │   ├── lib/                           # Motor de flujo, cruce RADAR, ExcelJS, Sheets y Auth
 │   └── types/                         # Modelos canonicos de dominio, catalogos y etiquetas

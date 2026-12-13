@@ -562,11 +562,12 @@ export const HygieneAndSyncView: React.FC<HygieneAndSyncViewProps> = ({
             <button
               type="button"
               onClick={onResetToSeed}
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-              title="Restaurar las 26 filas originales del archivo"
+              disabled={containers.length === 0}
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:text-slate-100"
+              title="Vaciar los registros locales para iniciar en 0"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Restaurar base inicial</span>
+              <span>Vaciar bitácora local</span>
             </button>
           </div>
         </section>
