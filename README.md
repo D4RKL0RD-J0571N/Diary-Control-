@@ -183,6 +183,15 @@ The PWA service worker excludes `/portable/` and `.zip` paths from navigation fa
 
 ---
 
+## Releases & Versioning
+
+Releases are automated via `.github/workflows/release.yml` and documented in [CHANGELOG.md](CHANGELOG.md).
+
+- **Tag trigger**: Push any semantic version tag (for example, `v1.0.0`) to build, type-check, package `ALMACEMA_Control_Diario_Portable.zip` and `Control_Diario_ALMACEMA_Portable.html`, compute `SHA256SUMS.txt`, extract release notes from `CHANGELOG.md`, and publish a GitHub Release automatically.
+- **Manual trigger**: Open **Actions -> Release -> Run workflow** on GitHub, enter the target tag (such as `v1.0.0`), and optionally mark it as a draft or pre-release.
+
+---
+
 ## Security & Data Handling
 
 - **In-Memory OAuth Tokens**: Google Sheets access tokens (`https://www.googleapis.com/auth/spreadsheets`) are stored strictly in memory and cleared on sign-out or reload. They are never written to `localStorage` or `sessionStorage`.
@@ -220,6 +229,8 @@ The PWA service worker excludes `/portable/` and `.zip` paths from navigation fa
 
 ```text
 Diary-Control-/
+├── .github/
+│   └── workflows/release.yml          # Automated GitHub Releases & portable packaging
 ├── docs/
 │   ├── images/banner.jpg              # Editorial repository hero banner
 │   ├── ARCHITECTURE.md                # Technical architecture reference (EN)
@@ -236,6 +247,8 @@ Diary-Control-/
 │   ├── hooks/                         # PWA install prompt and offline status hooks
 │   ├── lib/                           # Workflow engine, RADAR matcher, ExcelJS, Sheets, Auth
 │   └── types/                         # Canonical domain models, catalogs, field labels
+├── CHANGELOG.md                       # Release history (English)
+├── CHANGELOG.es.md                    # Release history (Spanish)
 ├── empaquetar_portable.bat            # Windows portable build & ZIP packager
 ├── README.md                          # Documentation (English)
 ├── README.es.md                       # Documentation (Spanish)

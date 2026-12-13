@@ -183,6 +183,15 @@ El service worker de la PWA excluye `/portable/` y `.zip` del respaldo de navega
 
 ---
 
+## Releases y Versionado
+
+Las publicaciones se automatizan mediante `.github/workflows/release.yml` y se registran en [CHANGELOG.es.md](CHANGELOG.es.md) / [CHANGELOG.md](CHANGELOG.md).
+
+- **Disparo por etiqueta**: Al publicar una etiqueta semantica (por ejemplo, `v1.0.0`), el flujo verifica tipos, compila el HTML portable, empaqueta `ALMACEMA_Control_Diario_Portable.zip`, genera `SHA256SUMS.txt`, extrae las notas de `CHANGELOG.md` y publica el Release en GitHub automaticamente.
+- **Disparo manual**: Desde **Actions -> Release -> Run workflow** en GitHub, indique la etiqueta destino (por ejemplo `v1.0.0`) y opcionalmente marque borrador (`draft`) o pre-release.
+
+---
+
 ## Seguridad y Manejo de Datos
 
 - **Tokens OAuth en Memoria**: El token de acceso de Google Sheets (`https://www.googleapis.com/auth/spreadsheets`) se conserva exclusivamente en memoria y se limpia al cerrar sesion o recargar la pagina. Nunca se almacena en `localStorage` ni `sessionStorage`.
@@ -220,6 +229,8 @@ El service worker de la PWA excluye `/portable/` y `.zip` del respaldo de navega
 
 ```text
 Diary-Control-/
+├── .github/
+│   └── workflows/release.yml          # Publicacion automatizada de GitHub Releases y ZIP portable
 ├── docs/
 │   ├── images/banner.jpg              # Banner editorial del repositorio
 │   ├── ARCHITECTURE.md                # Referencia tecnica de arquitectura (EN)
@@ -236,6 +247,8 @@ Diary-Control-/
 │   ├── hooks/                         # Hooks de instalacion PWA y estado sin conexion
 │   ├── lib/                           # Motor de flujo, cruce RADAR, ExcelJS, Sheets y Auth
 │   └── types/                         # Modelos canonicos de dominio, catalogos y etiquetas
+├── CHANGELOG.md                       # Historial de versiones (Ingles)
+├── CHANGELOG.es.md                    # Historial de versiones (Espanol)
 ├── empaquetar_portable.bat            # Script Windows de compilacion y empaquetado ZIP
 ├── README.md                          # Documentacion (Ingles)
 ├── README.es.md                       # Documentacion (Espanol)
