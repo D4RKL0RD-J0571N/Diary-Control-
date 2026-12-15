@@ -13,8 +13,10 @@ import {
 } from 'lucide-react';
 import {
   ContainerRecord,
+  DashboardDocDrill,
   EstadoMaestro,
   MilestoneId,
+  SearchScope,
   StageFunnelMetric,
   TableDrillRequest,
 } from '../types/operations';
@@ -49,6 +51,8 @@ export interface StageDrillFilter {
 interface ContainerTableViewProps {
   containers: ContainerRecord[];
   searchQuery: string;
+  searchScope?: SearchScope;
+  onClearSearchScope?: () => void;
   quickFilter: TableQuickFilter;
   onQuickFilterChange: (f: TableQuickFilter) => void;
   stageDrillFilter: StageDrillFilter | null;
@@ -82,14 +86,21 @@ type DatePresetKey =
   | 'last_month'
   | 'custom';
 type AgingFilterKey = 'all' | 'critical_14' | 'warning_7_14' | 'recent_6';
-type DocFilterKey =
-  | 'all'
-  | 'with_vl31n'
-  | 'missing_vl31n'
-  | 'missing_hu'
-  | 'missing_po'
-  | 'with_ncr'
-  | 'overdue_eta';
+type DocFilterKey = DashboardDocDrill;
+
+const SEARCH_SCOPE_LABELS: Record<Exclude<SearchScope, 'all'>, string> = {
+  imp: 'Contenedores IMP',
+  '41': '41 Nacionalización',
+  '43': '43 Orden de Compra (PO)',
+  '18': '18 Entrega VL31N',
+  ewm: 'Doc. Entrega EWM',
+  hu: 'Matrícula HU (18 dígitos)',
+};
+
+const hasSapValue = (val?: string): boolean => {
+  const t = (val || '').trim();
+  return t !== '' && t !== '-';
+};
 
 const ESTADO_MAESTRO_OPTIONS: EstadoMaestro[] = [
   '1. En Cola Conteo a Ciegas',
@@ -141,6 +152,8 @@ function getPresetBounds(preset: DatePresetKey): { from: string; to: string } {
 export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
   containers,
   searchQuery,
+  searchScope = 'all',
+  onClearSearchScope,
   quickFilter,
   onQuickFilterChange,
   stageDrillFilter,
@@ -213,7 +226,10 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
     (docFilter !== 'all' ? 1 : 0);
 
   const hasAnyActiveFilter =
-    activeAdvancedCount > 0 || quickFilter !== 'all' || Boolean(stageDrillFilter);
+    activeAdvancedCount > 0 ||
+    quickFilter !== 'all' ||
+    searchScope !== 'all' ||
+    Boolean(stageDrillFilter);
 
   const handleResetAllFilters = () => {
     setDatePreset('all');
@@ -223,6 +239,7 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
     setAgingFilter('all');
     setDocFilter('all');
     if (quickFilter !== 'all') onQuickFilterChange('all');
+    if (searchScope !== 'all') onClearSearchScope?.();
     if (stageDrillFilter) onClearStageDrill();
   };
 
@@ -253,7 +270,30 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
     const q = searchQuery.trim().toLowerCase();
     return containers
       .filter((c) => {
-        if (q) {
+        if (searchScope === 'imp') {
+          if (!c.contenedor.trim().toUpperCase().includes('IMP')) return false;
+          if (q) {
+            const hay = [c.contenedor, c.radarRelacionados || '']
+              .join(' ')
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+        } else if (searchScope === '41') {
+          if (!hasSapValue(c.pedidoNac)) return false;
+          if (q && !c.pedidoNac.toLowerCase().includes(q)) return false;
+        } else if (searchScope === '43') {
+          if (!hasSapValue(c.po)) return false;
+          if (q && !c.po.toLowerCase().includes(q)) return false;
+        } else if (searchScope === '18') {
+          if (!hasSapValue(c.entregaVl31n)) return false;
+          if (q && !c.entregaVl31n.toLowerCase().includes(q)) return false;
+        } else if (searchScope === 'ewm') {
+          if (!hasSapValue(c.docEntregaEwm)) return false;
+          if (q && !c.docEntregaEwm.toLowerCase().includes(q)) return false;
+        } else if (searchScope === 'hu') {
+          if (!hasSapValue(c.hu)) return false;
+          if (q && !c.hu.toLowerCase().includes(q)) return false;
+        } else if (q) {
           const hay = [
             c.contenedor,
             c.fechaAct,
@@ -317,16 +357,31 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
         }
 
         if (docFilter !== 'all') {
-          if (docFilter === 'with_vl31n' && (!c.entregaVl31n || c.entregaVl31n === '-')) {
+          if (docFilter === 'with_41' && !hasSapValue(c.pedidoNac)) {
             return false;
           }
-          if (docFilter === 'missing_vl31n' && c.entregaVl31n && c.entregaVl31n !== '-') {
+          if (docFilter === 'missing_41' && hasSapValue(c.pedidoNac)) {
             return false;
           }
-          if (docFilter === 'missing_hu' && c.hu && c.hu !== '-') {
+          if (docFilter === 'with_po' && !hasSapValue(c.po)) {
             return false;
           }
-          if (docFilter === 'missing_po' && c.po && c.po !== '-') {
+          if (docFilter === 'missing_po' && hasSapValue(c.po)) {
+            return false;
+          }
+          if (docFilter === 'with_vl31n' && !hasSapValue(c.entregaVl31n)) {
+            return false;
+          }
+          if (docFilter === 'missing_vl31n' && hasSapValue(c.entregaVl31n)) {
+            return false;
+          }
+          if (docFilter === 'with_ewm' && !hasSapValue(c.docEntregaEwm)) {
+            return false;
+          }
+          if (docFilter === 'with_hu' && !hasSapValue(c.hu)) {
+            return false;
+          }
+          if (docFilter === 'missing_hu' && hasSapValue(c.hu)) {
             return false;
           }
           if (docFilter === 'with_ncr' && !isUnshippedShortage(c) && c.s5CierreRecepcion !== 'Discrepancia / NCR (40...)') {
@@ -381,6 +436,7 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
   }, [
     containers,
     searchQuery,
+    searchScope,
     quickFilter,
     stageDrillFilter,
     dateField,
@@ -649,10 +705,15 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
               className="h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-800 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             >
               <option value="all">Docs SAP / Radar: Todos</option>
+              <option value="with_41">Con 41 Nacionalización</option>
+              <option value="missing_41">Sin 41 Nacionalización</option>
+              <option value="with_po">Con PO 43 (Orden Compra)</option>
+              <option value="missing_po">Sin PO (43...)</option>
               <option value="with_vl31n">Con Entrega VL31N (18...)</option>
               <option value="missing_vl31n">Sin Entrega VL31N</option>
+              <option value="with_ewm">Con Doc. Entrega EWM</option>
+              <option value="with_hu">Con matrícula HU</option>
               <option value="missing_hu">Sin matrícula HU</option>
-              <option value="missing_po">Sin PO (43...)</option>
               <option value="with_ncr">Con discrepancia / NCR</option>
               <option value="overdue_eta">ETA Radar vencida</option>
             </select>
@@ -670,6 +731,32 @@ export const ContainerTableView: React.FC<ContainerTableViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* Active TopBar SearchScope Banner */}
+      {searchScope !== 'all' && (
+        <div className="flex items-center justify-between gap-3 rounded-md border border-blue-200 bg-blue-50/70 px-4 py-2 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
+          <div>
+            Filtrando por documento:{' '}
+            <strong>{SEARCH_SCOPE_LABELS[searchScope]}</strong>
+            {searchQuery.trim() ? (
+              <span>
+                {' '}
+                · Coincidencia: <span className="font-mono font-semibold">{searchQuery.trim()}</span>
+              </span>
+            ) : (
+              <span> · Mostrando todos los registros con este campo</span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onClearSearchScope?.()}
+            className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline dark:text-blue-300 whitespace-nowrap"
+          >
+            <FilterX className="h-3.5 w-3.5" />
+            Ver todo
+          </button>
+        </div>
+      )}
 
       {/* Stage Drilldown Active Banner */}
       {stageDrillFilter && (

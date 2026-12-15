@@ -8,6 +8,7 @@ import {
   HygieneIssue,
   MilestoneId,
   SaludoOption,
+  SearchScope,
   StageFunnelMetric,
   TableDrillRequest,
 } from './types/operations';
@@ -62,6 +63,7 @@ import {
   RadarCrossCheckModal,
 } from './components/RadarCrossCheckModal';
 import { SapNotificationsView } from './components/SapNotificationsView';
+import { ReportesView } from './components/ReportesView';
 import { HygieneAndSyncView } from './components/HygieneAndSyncView';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -173,6 +175,8 @@ export default function App() {
 
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchScope, setSearchScope] = useState<SearchScope>('all');
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [quickFilter, setQuickFilter] = useState<TableQuickFilter>('all');
   const [stageDrillFilter, setStageDrillFilter] =
     useState<StageDrillFilter | null>(null);
@@ -270,18 +274,38 @@ export default function App() {
     }
   }, [sidebarMode, sidebarWidth]);
 
-  // Keyboard shortcut: Ctrl+B / Cmd+B toggles hiding the sidebar
+  // Keyboard shortcuts: Ctrl+B / Cmd+B toggles navigation; Ctrl+K / Cmd+K or "/" focuses search
   useEffect(() => {
+    const isTypingTarget = (target: HTMLElement | null): boolean => {
+      const tag = target?.tagName;
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        Boolean(target?.isContentEditable)
+      );
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
-        const target = e.target as HTMLElement | null;
-        const tag = target?.tagName;
-        if (
-          tag === 'INPUT' ||
-          tag === 'TEXTAREA' ||
-          tag === 'SELECT' ||
-          target?.isContentEditable
-        ) {
+      const keyLower = e.key.toLowerCase();
+      const mod = e.ctrlKey || e.metaKey;
+
+      if (mod && !e.shiftKey && !e.altKey && keyLower === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+        return;
+      }
+
+      if (!mod && !e.altKey && e.key === '/' && !isTypingTarget(e.target as HTMLElement | null)) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+        return;
+      }
+
+      if (mod && !e.shiftKey && !e.altKey && keyLower === 'b') {
+        if (isTypingTarget(e.target as HTMLElement | null)) {
           return;
         }
         e.preventDefault();
@@ -979,8 +1003,23 @@ export default function App() {
     }
   };
 
+  const handleSearchScopeChange = (nextScope: SearchScope) => {
+    setSearchScope(nextScope);
+    if (nextScope !== 'all' && activeView === 'dashboard') {
+      setActiveView('bitacora');
+    }
+  };
+
+  const handleTopBarQuickFilterChange = (nextFilter: TableQuickFilter) => {
+    setQuickFilter(nextFilter);
+    setStageDrillFilter(null);
+    if (nextFilter !== 'all' && activeView !== 'bitacora') {
+      setActiveView('bitacora');
+    }
+  };
+
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 lg:h-screen lg:flex-row lg:overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 lg:h-screen lg:flex-row lg:overflow-hidden print:block print:h-auto print:overflow-visible print:bg-white print:text-black">
       <Sidebar
         activeView={activeView}
         onSelectView={(v) => setActiveView(v)}
@@ -1000,11 +1039,17 @@ export default function App() {
         onChangeWidth={setSidebarWidth}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col lg:h-full lg:overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col lg:h-full lg:overflow-hidden print:block print:h-auto print:overflow-visible">
         <TopBar
           activeView={activeView}
           searchQuery={searchQuery}
           onSearchChange={handleSearchChange}
+          searchScope={searchScope}
+          onSearchScopeChange={handleSearchScopeChange}
+          quickFilter={quickFilter}
+          onQuickFilterChange={handleTopBarQuickFilterChange}
+          onSearchSubmit={() => setActiveView('bitacora')}
+          searchInputRef={searchInputRef}
           sidebarMode={sidebarMode}
           onToggleSidebarHidden={handleToggleSidebarHidden}
           onOpenWizard={() => {
@@ -1016,7 +1061,7 @@ export default function App() {
           }}
         />
 
-        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-7">
+        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-7 print:overflow-visible print:p-0">
           {activeView === 'dashboard' && (
             <DashboardView
               containers={containers}
@@ -1048,6 +1093,7 @@ export default function App() {
                 setWizardInitialNewCode('');
                 setWizardOpen(true);
               }}
+              onNavigateReportes={() => setActiveView('reportes')}
               copiedId={copiedId}
             />
           )}
@@ -1056,6 +1102,8 @@ export default function App() {
             <ContainerTableView
               containers={containers}
               searchQuery={searchQuery}
+              searchScope={searchScope}
+              onClearSearchScope={() => setSearchScope('all')}
               quickFilter={quickFilter}
               onQuickFilterChange={(f) => {
                 setQuickFilter(f);
@@ -1083,6 +1131,15 @@ export default function App() {
               onNavigateSync={() => setActiveView('higiene')}
               onCopySapMessage={handleCopySapMessage}
               copiedId={copiedId}
+            />
+          )}
+
+          {activeView === 'reportes' && (
+            <ReportesView
+              containers={containers}
+              defaultAnalystName={googleUser?.displayName || undefined}
+              onSelectContainer={(c) => setSelectedContainerId(c.id)}
+              onNotify={showToast}
             />
           )}
 
@@ -1185,7 +1242,7 @@ export default function App() {
       {toastMsg && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-md border border-slate-200 bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg dark:border-slate-700 dark:bg-slate-800"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-md border border-slate-200 bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg dark:border-slate-700 dark:bg-slate-800 print:hidden"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
           <span>{toastMsg}</span>

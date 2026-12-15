@@ -12,6 +12,7 @@ import {
   ChevronsRight,
   ChevronDown,
   ChevronUp,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { ActiveView } from '../types/operations';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -186,6 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navItems: Array<{
     id: ActiveView;
     label: string;
+    compactLabel: string;
     icon: React.FC<{ className?: string }>;
     counter?: number;
     counterTone?: 'alert' | 'muted';
@@ -193,18 +195,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'dashboard',
       label: 'Panel Maestro',
+      compactLabel: 'Panel',
       icon: LayoutDashboard,
     },
     {
       id: 'bitacora',
       label: 'Bitácora Contenedores',
+      compactLabel: 'Bitácora',
       icon: TableProperties,
       counter: totalContainers,
       counterTone: 'muted',
     },
     {
+      id: 'reportes',
+      label: 'Reportes',
+      compactLabel: 'Reportes',
+      icon: FileSpreadsheet,
+    },
+    {
       id: 'notificaciones',
       label: 'Notificaciones SAP',
+      compactLabel: 'SAP',
       icon: MessageSquareText,
       counter: pendingNotifications,
       counterTone: pendingNotifications > 0 ? 'alert' : 'muted',
@@ -212,6 +223,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'higiene',
       label: 'Higiene y Excel',
+      compactLabel: 'Higiene',
       icon: ShieldCheck,
       counter: hygieneCount,
       counterTone: hygieneCount > 0 ? 'alert' : 'muted',
@@ -220,6 +232,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const isCompactDesktop = isDesktop && mode === 'compact';
   const isHiddenDesktop = isDesktop && mode === 'hidden';
+  const isHiddenMobile = !isDesktop && mode === 'hidden';
   const desktopWidthPx =
     mode === 'hidden'
       ? 0
@@ -231,8 +244,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       <aside
         style={isDesktop ? { width: `${desktopWidthPx}px` } : undefined}
-        aria-hidden={isHiddenDesktop || undefined}
-        className={`relative flex w-full shrink-0 flex-col border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:h-full lg:border-b-0 ${
+        aria-hidden={isHiddenDesktop || isHiddenMobile || undefined}
+        className={`relative w-full shrink-0 flex-col border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:flex lg:h-full lg:border-b-0 print:hidden ${
+          isHiddenMobile ? 'hidden' : 'flex'
+        } ${
           isHiddenDesktop
             ? 'lg:overflow-hidden lg:border-r-0 lg:pointer-events-none'
             : 'lg:border-r'
@@ -244,10 +259,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       >
         {/* Brand header */}
         <div
-          className={`flex h-16 shrink-0 items-center border-b border-slate-200 dark:border-slate-800 ${
+          className={`flex h-11 shrink-0 items-center border-b border-slate-200 lg:h-16 dark:border-slate-800 ${
             isCompactDesktop
               ? 'justify-center px-2'
-              : 'justify-between gap-2 px-4'
+              : 'justify-between gap-2 px-3.5 sm:px-4'
           }`}
         >
           {isCompactDesktop ? (
@@ -262,11 +277,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           ) : (
             <>
-              <div className="min-w-0 flex-1">
-                <div className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+              <div className="flex min-w-0 flex-1 items-baseline gap-2 lg:block">
+                <div className="font-display text-sm font-bold tracking-tight text-slate-900 lg:text-base dark:text-slate-100 truncate">
                   ALMACEMA
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <div className="hidden text-xs text-slate-500 sm:block dark:text-slate-400 truncate">
                   Control Diario · 3-Way SAP
                 </div>
               </div>
@@ -315,8 +330,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <nav
           className={`${
             mobileNavOpen ? 'flex' : 'hidden lg:flex'
-          } flex-row gap-1 overflow-x-auto px-2.5 py-2.5 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden ${
-            isCompactDesktop ? 'lg:items-center lg:px-2' : 'lg:px-3 lg:py-3'
+          } flex-row gap-1 overflow-x-auto px-2.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-1 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden ${
+            isCompactDesktop ? 'lg:items-center lg:px-2 lg:py-3' : 'lg:px-3 lg:py-3'
           }`}
           aria-label="Navegación principal"
         >
@@ -364,19 +379,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 onClick={() => onSelectView(item.id)}
                 title={item.label}
-                className={`flex min-w-0 items-center justify-between gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 lg:w-full ${
+                className={`flex min-w-0 items-center justify-between gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 lg:w-full lg:gap-2.5 lg:px-3 lg:py-2 lg:text-sm ${
                   active
                     ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-slate-100'
                 }`}
               >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                <span className="flex min-w-0 items-center gap-1.5 lg:gap-2.5">
+                  <Icon className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
+                  <span className="lg:hidden">{item.compactLabel}</span>
+                  <span className="hidden truncate lg:inline">{item.label}</span>
                 </span>
                 {typeof item.counter === 'number' && item.counter > 0 && (
                   <span
-                    className={`shrink-0 font-mono text-xs tabular-nums ${
+                    className={`shrink-0 font-mono text-[11px] tabular-nums lg:text-xs ${
                       item.counterTone === 'alert'
                         ? 'font-semibold text-amber-700 dark:text-amber-300'
                         : 'text-slate-500 dark:text-slate-400'
@@ -524,7 +540,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           title="Arrastra hacia la derecha o haz clic para mostrar el menú lateral"
           onPointerDown={(e) => startResizeDrag(e, true)}
           onKeyDown={handleSeparatorKeyDown}
-          className="group fixed inset-y-0 left-0 z-30 hidden w-2.5 cursor-col-resize items-center justify-start focus:outline-none lg:flex"
+          className="group fixed inset-y-0 left-0 z-30 hidden w-2.5 cursor-col-resize items-center justify-start focus:outline-none lg:flex print:hidden"
         >
           <div className="h-full w-0.5 bg-transparent transition-colors group-hover:bg-blue-600/80 group-focus-visible:bg-blue-600" />
           <div className="pointer-events-none ml-0.5 h-12 w-1 rounded-full bg-blue-600/80 opacity-0 transition-opacity group-hover:opacity-100 dark:bg-blue-400" />

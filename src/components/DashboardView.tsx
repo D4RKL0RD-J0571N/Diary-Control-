@@ -12,6 +12,7 @@ import {
   TrendingDown,
   FileCheck2,
   BarChart3,
+  FileSpreadsheet,
 } from 'lucide-react';
 import {
   ContainerRecord,
@@ -59,6 +60,7 @@ interface DashboardViewProps {
   onFilterRadarPending: () => void;
   onDrillToBitacora: (drill: Omit<TableDrillRequest, 'id'>) => void;
   onOpenNewContainerWizard: () => void;
+  onNavigateReportes?: () => void;
   copiedId: string | null;
 }
 
@@ -104,6 +106,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onFilterRadarPending,
   onDrillToBitacora,
   onOpenNewContainerWizard,
+  onNavigateReportes,
   copiedId,
 }) => {
   const [scope, setScope] = useState<DashboardScope>('all');
@@ -351,6 +354,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               );
             })}
           </div>
+
+          {onNavigateReportes && (
+            <button
+              type="button"
+              onClick={onNavigateReportes}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
+              <span>Exportar reportes</span>
+            </button>
+          )}
         </div>
       </div>
 

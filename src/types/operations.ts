@@ -110,6 +110,7 @@ export type MilestoneId =
 export type ActiveView =
   | 'dashboard'
   | 'bitacora'
+  | 'reportes'
   | 'notificaciones'
   | 'higiene';
 
@@ -270,13 +271,20 @@ export interface DashboardMetrics {
   funnel: StageFunnelMetric[];
 }
 
+export type SearchScope = 'all' | 'imp' | '41' | '43' | '18' | 'ewm' | 'hu';
+
 export type DashboardAgingDrill = 'all' | 'critical_14' | 'warning_7_14' | 'recent_6';
 export type DashboardDocDrill =
   | 'all'
+  | 'with_41'
+  | 'missing_41'
+  | 'with_po'
+  | 'missing_po'
   | 'with_vl31n'
   | 'missing_vl31n'
+  | 'with_ewm'
+  | 'with_hu'
   | 'missing_hu'
-  | 'missing_po'
   | 'with_ncr'
   | 'overdue_eta';
 
