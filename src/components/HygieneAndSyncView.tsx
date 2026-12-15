@@ -21,7 +21,7 @@ import {
   downloadVerifiedPortableHtml,
   downloadVerifiedPortableZip,
 } from '../lib/portableDownload';
-import firebaseConfig from '../../firebase-applet-config.json';
+import firebaseConfig from '../lib/firebaseConfig';
 
 interface HygieneAndSyncViewProps {
   containers: ContainerRecord[];
